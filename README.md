@@ -41,39 +41,3 @@ foreach ($p in $repos.Keys) {
 Para reproducir exactamente las cifras del artículo, cada repositorio debe estar en el
 commit analizado (el de la fecha `end_ts` de `data/<proyecto>_instances.csv`):
 `git -C repos/<p> checkout <sha>`.
-
-## Simulación de práctica (`simulacion/`)
-
-`simulacion/` contiene una clasificación **simulada** de los evaluadores A y B, hecha
-solo para ensayar el flujo (Kappa, consenso, `tipos.md`). **No es la clasificación oficial.**
-Para la entrega real, vuelvan a generar los Excel en blanco con `satd/sample.py` (misma
-semilla, mismos 299 comentarios) y clasifiquen ustedes.
-
-## Lo que falta: clasificación manual (la hace el equipo)
-
-Los tipos de SATD (RQ1) **no se pueden inventar ni dejar a un script**: los clasifican dos personas por separado.
-
-1. La persona A abre `clasificacion/muestra_evaluador_A.xlsx` y la B abre `muestra_evaluador_B.xlsx`. **No se comparan las respuestas.**
-2. Cada uno lee la hoja `guia` y completa la columna `tipo` (lista desplegable) en las 299 filas. El enlace "ver en GitHub" muestra el código alrededor del comentario.
-3. Ejecutar `.venv/Scripts/python satd/kappa.py`. Calcula el Kappa y crea `clasificacion/consenso.xlsx`.
-4. Resolver en equipo los desacuerdos en `consenso.xlsx` (columna `tipo_final`).
-5. Volver a ejecutar `kappa.py`. Genera `results/tipos.md` con la distribución de tipos, la precisión de la detección y la supervivencia por tipo.
-
-## Decisiones de método (para la sección Metodología)
-
-- **Detección:** comentarios Java que contienen las etiquetas TODO/FIXME/XXX o alguno de los patrones de Potdar & Shihab (2014). La lista de `common.py` es una reconstrucción y **hay que verificarla contra la tabla del artículo original** antes de citarla como idéntica.
-- **Filtros de ruido:** se excluyen los comentarios autogenerados por el IDE ("Auto-generated method stub"), las cabeceras de licencia, las plantillas `!ToDo (Method description)` y las líneas de etiquetas Javadoc (`@throws ... if there is a problem`). Este último filtro eliminó 454 falsos positivos del patrón "there is a problem".
-- **Historial:** solo la rama principal (`git log --first-parent`), con detección de renombres (`-M`). Si un comentario se mueve de archivo dentro del mismo commit, se considera la misma instancia.
-- **Eliminación:** el evento principal es "se borró el comentario". El borrado del archivo completo se trata como dato censurado y se reporta aparte como análisis de sensibilidad (`mediana_anios_alt`).
-- **Validación interna:** el número de instancias "vivas" según el seguimiento coincide con un escaneo independiente de la versión actual en 5 de 6 proyectos, y difiere en 2 de 293 en ant.
-- **Bugfix:** commits cuyo título contiene fix/bug/defect/fault/NPE/crash/regression/broken, excluyendo typo/javadoc/checkstyle/warnings/formatting.
-- **Estadística:** Kaplan-Meier y log-rank (RQ2). Mann-Whitney U y δ de Cliff, con umbrales de Romano et al. (2006) (RQ3). Control del tamaño con estratos por cuartil de LOC.
-
-## Amenazas a la validez (para el artículo)
-
-- **Construcción:** la detección por palabras clave no encuentra la SATD escrita sin esas palabras y tiene falsos positivos. La precisión se mide con la muestra manual.
-- **Construcción:** identificar bugfixes por el mensaje del commit es aproximado. Lo ideal sería enlazar con el gestor de incidencias (Jira).
-- **Construcción:** si un comentario se edita (por ejemplo "TODO x" pasa a "TODO x y"), cuenta como una eliminación más una nueva introducción.
-- **Interna:** la SATD que llegó con importaciones iniciales desde CVS o SVN tiene la fecha de la importación, no la real. Afecta al 6,7% de las instancias.
-- **Interna:** en RQ3 la relación es correlacional, no causal. Los archivos con SATD son más grandes y más activos (por eso se incluyen la tasa y los cuartiles de tamaño).
-- **Externa:** 6 proyectos Java, 5 de ellos de la Apache Software Foundation. Los resultados no se pueden generalizar a otros lenguajes ni a software privado.
