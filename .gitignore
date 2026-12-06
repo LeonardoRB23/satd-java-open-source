@@ -1,0 +1,6 @@
+.venv/
+repos/
+__pycache__/
+*.pyc
+data_original/
+~$*.xlsx
